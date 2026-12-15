@@ -16,14 +16,17 @@ Hardhat **2.26.3** + CommonJS only (no `"type": "module"`, no Hardhat 3).
 
 ```bash
 yarn test test/endpoint_execute_refund.test.js
+yarn test test/endpoint_execute_refund_round2.test.js
 ```
 
-14 hypothesis tests. All currently **pass** (guards hold). Next leads to try:
+**Round 1 (H1–H14):** double mint / refund+mint / pay-twice — all pass.  
+**Round 2 (H15–H30):** fee snapshots, batch commit/fulfill, fail-after-commit, pause gating, IB10/13 in-flight pauses, zero-fee withdraw — all pass.
 
-- Fee settle edge cases (`settleDepositFee` / withdraw fee double-settle paths)
-- `commitWithdrawTxHashBatch` / `fulfillWithdrawRequestBatch` mixed success
-- Deposit with alternate encodings (IB1) vs identical-request nonce
-- Interaction: FundingAccount credit after mint vs wallet fallback
+No Critical/High lead yet. Next Priority-1 angles:
+
+- Retired deposit address as withdraw destination after request creation
+- `settleWithdrawFee` failure accounting (`failedPayoutBalances` stays LOCKED)
+- Mix deposit+withdraw ids in execute/commit batches
 
 ## Also included
 
