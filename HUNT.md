@@ -12,7 +12,7 @@ yarn test
 
 Hardhat **2.26.3** + CommonJS only (no `"type": "module"`, no Hardhat 3).
 
-## Finding lead — ZipperFactoryKey family collision (High)
+## Finding lead 1 — ZipperFactoryKey family collision (High)
 
 **Impact:** Deposit credited to a Polychain account other than the deposit address's owner.
 
@@ -22,11 +22,26 @@ Hardhat **2.26.3** + CommonJS only (no `"type": "module"`, no Hardhat 3).
 
 ```bash
 yarn test test/key_family_collision.test.js
+yarn test test/key_family_setfamily_steal.test.js
 ```
 
-K1 shows resolve flip + mint/credit to the claimant; K2 shows the colliding create is accepted.
+K1/K2: colliding create. K3: `setAddressFamily` alone can flip resolve when the same bytes already exist in the family on another chain.
 
-**Notes for report triage:** Needs `EDITOR` (`setAddressFamily`) and `CREATE_KEY_ROLE` (normal key creation). Sequence is legitimate operator config (join a chain into a family after keys exist) plus honest key creation for another user — same class as prior key-mapping issues, but impact is wrong-account credit.
+**Notes for report triage:** Needs `EDITOR` / `CREATE_KEY_ROLE` for normal ops. Legitimate config + honest key creation. Same class as prior key-mapping issues; impact is wrong-account credit.
+
+## Finding lead 2 — ZipperFactoryToken route receiver accept-without-pull (Critical/High freeze)
+
+**Impact:** Permanent freezing of zTokens on `ZipperFactoryToken` after an approved deposit execute.
+
+**Root cause:** `_tryMintToRouteReceiver` mints to the factory, approves the route receiver, and trusts `onTokensMinted` returning `accepted=true` without checking that `zAmount` was pulled. A receiver that returns success without `transferFrom` leaves the net mint stranded. Execute marks `DISTRIBUTED`; no refund/sweep path recovers those tokens.
+
+**PoC:**
+
+```bash
+yarn test test/route_receiver_freeze.test.js
+```
+
+**Notes for report triage:** Uses editor route-receiver config (`setAllowedRouteReceiver` / `setEndpointRouteReceiver`) with a local `src/active/poc` receiver. Scope says routes are trusted config, but also that a legitimate configuration which triggers a bug harming users stays in scope. Different root cause from lead 1 (factory mint routing vs key resolve). White-hat local Hardhat only.
 
 ## Priority 1 — ZipperEndpoint execute/refund
 
