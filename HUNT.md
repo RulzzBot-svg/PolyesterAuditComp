@@ -93,7 +93,15 @@ yarn test test/allowlist_option11.test.js
 - **B4b observed:** with only the internal allowlist required, `withdrawTo(outsider)` succeeds and the outsider can re-deposit. Judged intended: local withdrawals are gated by the external flag only, and Intended behaviour 22 treats local withdrawal as normal. At most an Insight.
 - **C8 observed:** turning the allowlist on before any guard signer exists, then calling `initializeSigner`, lets that first signer approve switching it off. Judged intended by Intended behaviour 19.
 
-No High lead yet. Remaining: encoding edges (tags, family chains), `createZToken` signature path, double debit.
+No High lead yet. Remaining: encoding edges (tags, family chains), `createZToken` signature path.
+
+### Double debit (High: one withdrawal debiting the user more than once)
+
+```bash
+yarn test test/double_debit_option11c.test.js
+```
+
+**D1–D10 all pass.** Full balance snapshots (user/pool uAsset, pool zToken, FundingAccount, wallet, endpoint, fee factory, supply, allowance) around `withdrawToChain`, delegate `withdrawToChainFrom`, `appWithdrawToChain`, zero fee, back-to-back withdrawals, fulfill / refund / fail lifecycles, overdraw, and an allowed app (`src/active/poc/MockWithdrawOnDepositApp.sol`) starting a withdrawal inside the routed-deposit callback. Every path debits exactly once; the nested withdrawal is blocked by the endpoint's `nonReentrant` and caught by FundingAccount's try/catch, leaving the deposit credit intact.
 
 ## Also included
 
