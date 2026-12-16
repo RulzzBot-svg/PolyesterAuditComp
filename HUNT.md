@@ -93,7 +93,17 @@ yarn test test/allowlist_option11.test.js
 - **B4b observed:** with only the internal allowlist required, `withdrawTo(outsider)` succeeds and the outsider can re-deposit. Judged intended: local withdrawals are gated by the external flag only, and Intended behaviour 22 treats local withdrawal as normal. At most an Insight.
 - **C8 observed:** turning the allowlist on before any guard signer exists, then calling `initializeSigner`, lets that first signer approve switching it off. Judged intended by Intended behaviour 19.
 
-No High lead yet. Remaining: encoding edges (tags, family chains), `createZToken` signature path.
+No High lead yet.
+
+### Close look — createZToken + encoding edges
+
+```bash
+yarn test test/close_look_option11e.test.js
+```
+
+**T1–T6, E1–E3 all pass.** `createZToken` needs a CREATE_TOKEN_ROLE signature bound to the caller, chain id and deadline window; replays and case variants hit `ZTokenAlreadyExists`. Non-canonical (upper-case) EVM destinations are refused; `:tag` variants are distinct bytes and do not match each other in the allowlist; allowlist entries do not carry across chain ids, even in the same address family.
+
+Also read line-by-line with no new lead: `ZipperFactoryKey` (retire/resolve/family fallback), `RepeatCallGuard`, `StringLib`, FundingAccount editor config (`mapZTokenToUAsset` blocks remap with outstanding pool balance), endpoint vote thresholds and `replaceWithdrawTxHash`.
 
 ### Double debit (High: one withdrawal debiting the user more than once)
 
