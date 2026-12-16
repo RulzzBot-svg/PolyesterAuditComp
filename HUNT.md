@@ -61,6 +61,18 @@ yarn test test/validation_batch_router.test.js
 
 **V1–V12:** quorum 2/3 and 1/3, replay, duplicates, non-validator, removed validator, snapshot vs live threshold, deadline, reasonCode, wrong domain, direct+router double-count — all pass. No forged/replayed/double-counted approval path found.
 
+## Options 8/9 — honest-role execute/refund freeze (post-triage bar)
+
+Immunefi closed Lead 1 as privileged-access OOS (+ dupe #105333). Re-checked withdraw states that hold zTokens on the endpoint with honest executor/refund roles only:
+
+```bash
+yarn test test/recovery_matrix_89.test.js
+```
+
+**R89-1…6 all pass:** PROCESSING → reject+refund or failWithdraw; FULFILLING → failWithdraw or fulfill; validation-rejected → refundWithdrawRequest; no double-fulfill after DISTRIBUTED. No permanent freeze / stopped-processing Critical under honest roles found here.
+
+**Next better bar-compatible target:** option 6 (allowed app → disallowed uAsset), or fee Medium without privileged abuse.
+
 ## Also included
 
 - `test/funding_invariants.test.js` — FundingAccount / GuardRegistry properties
