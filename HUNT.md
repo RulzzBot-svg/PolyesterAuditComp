@@ -83,6 +83,18 @@ yarn test test/fee_medium_option7.test.js
 
 No Medium lead: a locked fee is not skipped or reduced on mint/payout. Zero-at-lock then raise (F9) is intended snapshot behaviour (IB3), not a skip of a locked fee.
 
+## Option 11 — allowlist / guard coverage (High)
+
+```bash
+yarn test test/allowlist_option11.test.js
+```
+
+- **B4a, B7, C9a–c pass:** internal transfer outside the allowlist is refused; a removed destination (including a duplicated remove) is refused; approvals are bound to chainId, action selector and the exact destination list.
+- **B4b observed:** with only the internal allowlist required, `withdrawTo(outsider)` succeeds and the outsider can re-deposit. Judged intended: local withdrawals are gated by the external flag only, and Intended behaviour 22 treats local withdrawal as normal. At most an Insight.
+- **C8 observed:** turning the allowlist on before any guard signer exists, then calling `initializeSigner`, lets that first signer approve switching it off. Judged intended by Intended behaviour 19.
+
+No High lead yet. Remaining: encoding edges (tags, family chains), `createZToken` signature path, double debit.
+
 ## Also included
 
 - `test/funding_invariants.test.js` — FundingAccount / GuardRegistry properties
