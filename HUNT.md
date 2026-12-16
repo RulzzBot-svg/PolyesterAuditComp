@@ -73,6 +73,16 @@ yarn test test/recovery_matrix_89.test.js
 
 **Next better bar-compatible target:** option 6 (allowed app → disallowed uAsset), or fee Medium without privileged abuse.
 
+## Option 7 — locked fee skipped/reduced (Medium)
+
+```bash
+yarn test test/fee_medium_option7.test.js
+```
+
+**F1–F15 all pass** under honest roles: deposit mint split; lock survives live fee raise/lower; dust fee+1 wei; amount==fee rejected; maxFee cannot cut the live fee; withdraw fulfill/refund settle the locked fee in full; soft-batch execute; 1-wei fee; direct endpoint withdraw; deposit/withdraw fee maps isolated; locked recipient used after recipient change.
+
+No Medium lead: a locked fee is not skipped or reduced on mint/payout. Zero-at-lock then raise (F9) is intended snapshot behaviour (IB3), not a skip of a locked fee.
+
 ## Also included
 
 - `test/funding_invariants.test.js` — FundingAccount / GuardRegistry properties
